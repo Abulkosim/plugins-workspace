@@ -71,6 +71,38 @@ console.log(`registered for autostart? ${await isEnabled()}`)
 disable()
 ```
 
+### Starting hidden at login
+
+`was_launched_at_login` tells whether macOS opened the app as a login item, so no launch argument is needed. This works for the `AppleScript` launcher. A launch by the `LaunchAgent` launcher (the default) starts the executable directly and gives `false`, as do Windows and Linux, so use a launch argument there.
+
+To keep the main window hidden at login, set `"visible": false` on the window in `tauri.conf.json` and show it from the setup hook otherwise:
+
+```rust
+use tauri::Manager;
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::AppleScript, None))
+        .setup(|app| {
+            if !app.autolaunch().was_launched_at_login() {
+                app.get_webview_window("main").unwrap().show()?;
+            }
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+The same value is available in JavaScript:
+
+```javascript
+import { wasLaunchedAtLogin } from '@tauri-apps/plugin-autostart'
+
+const launchedAtLogin = await wasLaunchedAtLogin()
+```
+
 ## Contributing
 
 PRs accepted. Please make sure to read the Contributing Guide before making a pull request.

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-was-launched-at-login"
+description = "Enables the was_launched_at_login command without any pre-configured scope."
+commands.allow = ["was_launched_at_login"]
+
+[[permission]]
+identifier = "deny-was-launched-at-login"
+description = "Denies the was_launched_at_login command without any pre-configured scope."
+commands.deny = ["was_launched_at_login"]

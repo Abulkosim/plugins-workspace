@@ -8,8 +8,15 @@ starting the application on boot.
 #### Granted Permissions
 
 It allows all to check, enable and
-disable the automatic start on boot.
+disable the automatic start on boot,
+and to check whether the application
+was launched at login.
 
 """
 
-permissions = ["allow-enable", "allow-disable", "allow-is-enabled"]
+permissions = [
+  "allow-enable",
+  "allow-disable",
+  "allow-is-enabled",
+  "allow-was-launched-at-login",
+]

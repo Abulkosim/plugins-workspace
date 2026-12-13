@@ -117,7 +117,7 @@ const commonSurface: Surface<CommonPluginApi> = {
 
 /** Plugins the example only registers on desktop. */
 const desktopSurface: Surface<DesktopPluginApi> = {
-  autostart: ['enable', 'disable', 'isEnabled'],
+  autostart: ['enable', 'disable', 'isEnabled', 'wasLaunchedAtLogin'],
   cli: ['getMatches'],
   globalShortcut: ['register', 'unregister', 'unregisterAll', 'isRegistered'],
   positioner: [

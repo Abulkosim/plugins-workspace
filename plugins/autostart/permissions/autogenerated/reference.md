@@ -7,13 +7,16 @@ starting the application on boot.
 #### Granted Permissions
 
 It allows all to check, enable and
-disable the automatic start on boot.
+disable the automatic start on boot,
+and to check whether the application
+was launched at login.
 
 #### This default permission set includes the following:
 
 - `allow-enable`
 - `allow-disable`
 - `allow-is-enabled`
+- `allow-was-launched-at-login`
 
 ## Permission Table
 
@@ -98,6 +101,32 @@ Enables the is_enabled command without any pre-configured scope.
 <td>
 
 Denies the is_enabled command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`autostart:allow-was-launched-at-login`
+
+</td>
+<td>
+
+Enables the was_launched_at_login command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`autostart:deny-was-launched-at-login`
+
+</td>
+<td>
+
+Denies the was_launched_at_login command without any pre-configured scope.
 
 </td>
 </tr>

@@ -52,3 +52,25 @@ export async function enable(): Promise<void> {
 export async function disable(): Promise<void> {
   await invoke('plugin:autostart|disable')
 }
+
+/**
+ * Checks whether the system launched the application at login.
+ *
+ * - **macOS:** `true` when macOS opened the app as a login item. A launch by the
+ *   `LaunchAgent` launcher starts the executable directly and gives `false`.
+ * - **Windows / Linux:** Always `false`. Pass a launch argument with the Rust `Builder::arg` instead.
+ *
+ * The answer is captured when the app finishes launching and stays the same while it runs.
+ * The Rust plugin must be registered by then, with `Builder::plugin` or in the setup hook.
+ * @example
+ * ```typescript
+ * import { wasLaunchedAtLogin } from '@tauri-apps/plugin-autostart';
+ * const launchedAtLogin = await wasLaunchedAtLogin();
+ * ```
+ *
+ * @returns A promise resolving to `true` if the application was launched at login, `false` otherwise.
+ * @since 2.8.0
+ */
+export async function wasLaunchedAtLogin(): Promise<boolean> {
+  return await invoke('plugin:autostart|was_launched_at_login')
+}

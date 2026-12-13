@@ -55,4 +55,11 @@ describePlugin('autostart', { desktopOnly: true }, () => {
     })
     expect(disabled).toBe(true)
   })
+
+  it('wasLaunchedAtLogin is false when the driver launches the app', async () => {
+    const launchedAtLogin = await tauri((api) =>
+      api.autostart.wasLaunchedAtLogin()
+    )
+    expect(launchedAtLogin).toBe(false)
+  })
 })

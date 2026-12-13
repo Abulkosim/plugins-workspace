@@ -331,10 +331,22 @@
           "markdownDescription": "Denies the is_enabled command without any pre-configured scope."
         },
         {
-          "description": "This permission set configures if your\napplication can enable or disable auto\nstarting the application on boot.\n\n#### Granted Permissions\n\nIt allows all to check, enable and\ndisable the automatic start on boot.\n\n\n#### This default permission set includes:\n\n- `allow-enable`\n- `allow-disable`\n- `allow-is-enabled`",
+          "description": "Enables the was_launched_at_login command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-was-launched-at-login",
+          "markdownDescription": "Enables the was_launched_at_login command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the was_launched_at_login command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-was-launched-at-login",
+          "markdownDescription": "Denies the was_launched_at_login command without any pre-configured scope."
+        },
+        {
+          "description": "This permission set configures if your\napplication can enable or disable auto\nstarting the application on boot.\n\n#### Granted Permissions\n\nIt allows all to check, enable and\ndisable the automatic start on boot,\nand to check whether the application\nwas launched at login.\n\n\n#### This default permission set includes:\n\n- `allow-enable`\n- `allow-disable`\n- `allow-is-enabled`\n- `allow-was-launched-at-login`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "This permission set configures if your\napplication can enable or disable auto\nstarting the application on boot.\n\n#### Granted Permissions\n\nIt allows all to check, enable and\ndisable the automatic start on boot.\n\n\n#### This default permission set includes:\n\n- `allow-enable`\n- `allow-disable`\n- `allow-is-enabled`"
+          "markdownDescription": "This permission set configures if your\napplication can enable or disable auto\nstarting the application on boot.\n\n#### Granted Permissions\n\nIt allows all to check, enable and\ndisable the automatic start on boot,\nand to check whether the application\nwas launched at login.\n\n\n#### This default permission set includes:\n\n- `allow-enable`\n- `allow-disable`\n- `allow-is-enabled`\n- `allow-was-launched-at-login`"
         }
       ]
     }

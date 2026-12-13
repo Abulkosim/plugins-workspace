@@ -19,7 +19,37 @@ use tauri::{
 
 use std::env::current_exe;
 
+#[cfg(target_os = "macos")]
+use objc2::MainThreadMarker;
+#[cfg(target_os = "macos")]
+use objc2_core_services::{
+    kAEOpenApplication, kCoreEventClass, keyAELaunchedAsLogInItem, keyAEPropData,
+};
+#[cfg(target_os = "macos")]
+use objc2_foundation::NSAppleEventManager;
+#[cfg(target_os = "macos")]
+use std::sync::OnceLock;
+#[cfg(target_os = "macos")]
+use tauri::RunEvent;
+
 type Result<T> = std::result::Result<T, Error>;
+
+#[cfg(target_os = "macos")]
+static LAUNCHED_AT_LOGIN: OnceLock<bool> = OnceLock::new();
+
+#[cfg(target_os = "macos")]
+fn launch_event_is_login_item() -> bool {
+    MainThreadMarker::new().is_some()
+        && NSAppleEventManager::sharedAppleEventManager()
+            .currentAppleEvent()
+            .is_some_and(|event| {
+                event.eventClass() == kCoreEventClass
+                    && event.eventID() == kAEOpenApplication
+                    && event
+                        .paramDescriptorForKeyword(keyAEPropData)
+                        .is_some_and(|data| data.enumCodeValue() == keyAELaunchedAsLogInItem)
+            })
+}
 
 /// The strategy used to register the application for auto start on macOS.
 ///
@@ -112,6 +142,35 @@ impl AutoLaunchManager {
             .map_err(|e| e.to_string())
             .map_err(Error::Anyhow)
     }
+
+    /// Returns whether the system launched the current process at login.
+    ///
+    /// The value is read when the app finishes launching and does not change afterwards.
+    /// Call it on the main thread from [`tauri::Builder::setup`], or from any thread after
+    /// [`tauri::RunEvent::Ready`]. Before that, or if the plugin is registered after the
+    /// app is ready, it returns `false`.
+    ///
+    /// ## Platform-specific
+    ///
+    /// - **macOS:** `true` when macOS opened the app as a login item, which it marks in the
+    ///   app's launch Apple event. A [`MacosLauncher::LaunchAgent`] runs the executable
+    ///   directly, without that mark, so this returns `false` for it. Use a launch argument
+    ///   ([`Builder::arg`]) to detect those launches.
+    /// - **Windows / Linux:** Always `false`, as there is no such signal. Use a launch
+    ///   argument ([`Builder::arg`]) instead.
+    pub fn was_launched_at_login(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            LAUNCHED_AT_LOGIN
+                .get()
+                .copied()
+                .unwrap_or_else(launch_event_is_login_item)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            false
+        }
+    }
 }
 
 /// Extensions to [`tauri::App`], [`tauri::AppHandle`], [`tauri::WebviewWindow`], [`tauri::Webview`]
@@ -141,6 +200,11 @@ async fn disable(manager: State<'_, AutoLaunchManager>) -> Result<()> {
 #[command]
 async fn is_enabled(manager: State<'_, AutoLaunchManager>) -> Result<bool> {
     manager.is_enabled()
+}
+
+#[command]
+async fn was_launched_at_login(manager: State<'_, AutoLaunchManager>) -> Result<bool> {
+    Ok(manager.was_launched_at_login())
 }
 
 /// Builder for the autostart plugin, used to configure the startup arguments, application
@@ -217,8 +281,13 @@ impl Builder {
     /// when available) and manages an [`AutoLaunchManager`] built from it, so that
     /// [`ManagerExt::autolaunch`] can be used from anywhere in the application.
     pub fn build<R: Runtime>(self) -> TauriPlugin<R> {
-        PluginBuilder::new("autostart")
-            .invoke_handler(tauri::generate_handler![enable, disable, is_enabled])
+        let plugin = PluginBuilder::new("autostart")
+            .invoke_handler(tauri::generate_handler![
+                enable,
+                disable,
+                is_enabled,
+                was_launched_at_login
+            ])
             .setup(move |app, _api| {
                 let mut builder = AutoLaunchBuilder::new();
 
@@ -270,8 +339,16 @@ impl Builder {
                     builder.build().map_err(|e| e.to_string())?,
                 ));
                 Ok(())
-            })
-            .build()
+            });
+
+        #[cfg(target_os = "macos")]
+        let plugin = plugin.on_event(|_app, event| {
+            if let RunEvent::Ready = event {
+                LAUNCHED_AT_LOGIN.get_or_init(launch_event_is_login_item);
+            }
+        });
+
+        plugin.build()
     }
 }
 
